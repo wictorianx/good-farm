@@ -1794,7 +1794,9 @@ const cam = { x: 0, y: VIEW.y, z: 1 };
 
 function clampCam() {
   const vw = VIEW.w / cam.z, vh = VIEW.h / cam.z;
-  cam.x = Math.max(0, Math.min(VIEW.w - vw, cam.x));
+  // Allow camera to pan within the farm area (FARM_W) but not beyond
+  // At zoom=1, camera can move from x=0 to x=W-880=400
+  cam.x = Math.max(0, Math.min(W - vw, cam.x));
   cam.y = Math.max(VIEW.y, Math.min(VIEW.y + VIEW.h - vh, cam.y));
 }
 

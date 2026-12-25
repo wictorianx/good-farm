@@ -85,7 +85,7 @@ console.log('\n📋 Running tests...\n');
 
 // Core tests
 T.resetGame();
-ok(T.TABS.length === 9, '9 shop tabs');
+ok(T.TABS.length === 10, '10 shop tabs');
 ok(T.S.settings.classicRecipes === false, 'Classic mode defaults off');
 ok(T.S.orders.length === 3, '3 orders generated');
 ok(T.S.neighbors.length === 4, '4 neighbors initialized');

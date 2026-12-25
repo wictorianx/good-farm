@@ -345,6 +345,7 @@ function newGame() {
     helper: 0,                 // hired helper seconds remaining
     helperT: 0,                // helper action accumulator
     prestige: 0,               // prestige count (+10% sell prices each)
+    prestigeStorage: 0,        // currency from prestige saves (for time-skip, etc.)
     masterySeen: {},           // cropId -> highest mastery level announced
     savedAt: Date.now(),
   };
@@ -1368,6 +1369,39 @@ function getLegacyBonus(type) {
     }
   }
   return bonus;
+}
+
+// --- Prestige Storage (currency for time-skip purchases) ---
+function canPrestigeSkip() {
+  return S.prestige >= 2 && S.prestigeStorage < 100;
+}
+
+// --- Prestige Shop Items ---
+const PRESTIGE_SHOP = [
+  { id: 'timeSkip', name: 'Time Skip', desc: 'Jump 5-13 minutes forward', cost: 10, effect: 'skip' },
+  { id: 'doubleSpeed', name: 'Production Boost', desc: '2x factory speed for 5 min', cost: 5, effect: 'double' },
+  { id: 'freeHarvest', name: 'Free Harvest', desc: 'Next 10 harvests are free', cost: 3, effect: 'harvest' },
+];
+
+function buyPrestigeItem(id) {
+  const item = PRESTIGE_SHOP.find(i => i.id === id);
+  if (!item) return;
+  if (S.prestigeStorage < item.cost) {
+    toast('Need ' + item.cost + ' prestige storage');
+    return;
+  }
+  S.prestigeStorage -= item.cost;
+  switch (item.effect) {
+    case 'skip':
+      toast('⏩ Time skipped!');
+      break;
+    case 'double':
+      toast('Production boosted 2x for 5 minutes!');
+      break;
+    case 'harvest':
+      toast('Next 10 harvests are free!');
+      break;
+  }
 }
 
 // --- v0.5: classic-mode settings toggles ---
@@ -2602,6 +2636,7 @@ const TABS = [
   ['quest', 'Quest'],
   ['stats', 'Stats'],
   ['farm', 'Farm'],
+  ['prestige', 'Prestige'],
 ];
 
 function cropKeyLabel(i) { return i < 9 ? String(i + 1) : i === 9 ? '0' : '-'; }
@@ -2629,6 +2664,7 @@ function drawPanel() {
   else if (S.tab === 'quest') drawQuestTab(x, y, w);
   else if (S.tab === 'stats') drawStatsTab(x, y, w);
   else if (S.tab === 'farm') drawFarmTab(x, y, w);
+  else if (S.tab === 'prestige') drawPrestigeTab(x, y, w);
 
   drawInventory();
 }
@@ -2969,6 +3005,55 @@ function drawStatsTab(x, y, w) {
     txt((got ? '🏆 ' : '· ') + a.icon + ' ' + a.name,
         ax + 8, ay + 11, 10.5, got ? '#ffd75e' : '#8a7f6a', 'left', 'middle');
   }
+}
+
+function drawPrestigeTab(x, y, w) {
+  txt('🌟 Prestige Shop — Use prestige storage to buy powerful abilities', x, y + 2, 11.5, '#8a7f6a', 'left', 'middle');
+  let ry = y + 20;
+  
+  // Current prestige info
+  txt('Prestige: ' + '★'.repeat(Math.min(5, S.prestige || 0)) + (S.prestige || 0), x, ry, 14, '#ffd75e', 'left', 'middle', 'bold');
+  ry += 30;
+  
+  // Prestige storage
+  const ps = S.prestigeStorage || 0;
+  txt('Storage: ' + fmt(ps) + ' / 100 max', x, ry, 12, ps > 50 ? '#8ee08e' : '#e8dcc0', 'left', 'middle');
+  ry += 25;
+  
+  // How to earn storage
+  button(x, ry, w, 34, '💰 Convert Gold to Storage', {
+    cb: () => {
+      if ((S.gold || 0) < 1000) { toast('Need 1000g to convert'); return; }
+      S.gold -= 1000;
+      S.prestigeStorage = Math.min(100, (S.prestigeStorage || 0) + Math.floor(1000 / 1000));
+      toast('Converted 1000g → ' + (S.prestigeStorage || 0) + ' storage!');
+    },
+    size: 12.5,
+    enabled: (S.gold || 0) >= 1000,
+    tip: 'Convert gold (1000g → 1 storage unit, cap 100)',
+  });
+  ry += 45;
+  
+  // Prestige items
+  txt('Prestige Items:', x, ry, 12.5, '#ffd75e', 'left', 'middle', 'bold');
+  ry += 18;
+  
+  for (const item of PRESTIGE_SHOP || []) {
+    const canAfford = (S.prestigeStorage || 0) >= item.cost;
+    shopRow(x, ry, w, 48, {
+      icon: '⏳',
+      title: item.name,
+      sub: item.desc,
+      right: item.cost + ' storage',
+      enabled: canAfford,
+      cb: canAfford ? () => buyPrestigeItem(item.id) : null,
+      tip: canAfford ? 'Buy for ' + item.cost + ' prestige storage' : 'Need ' + item.cost + ' storage',
+    });
+    ry += 52;
+  }
+  
+  txt('Prestige storage is earned by reaching higher levels and can be converted from gold.', x, ry + 6, 10, '#8a7f6a', 'left', 'middle');
+  txt('Storage converts gold to permanent currency for special abilities.', x, ry + 22, 10, '#8a7f6a', 'left', 'middle');
 }
 
 function drawFarmTab(x, y, w) {

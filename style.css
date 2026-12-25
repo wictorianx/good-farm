@@ -1,0 +1,36 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #171310;
+  height: 100%;
+  overscroll-behavior: none;        /* no pull-to-refresh / bounce */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;      /* no long-press callout */
+  -webkit-tap-highlight-color: transparent;
+}
+
+#wrap {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 8px;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+           max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+}
+
+canvas {
+  max-width: 100%;
+  max-height: calc(100vh - 16px);
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+  background: #221a12;
+  touch-action: none;               /* game handles all touch gestures */
+}
+
+@supports (height: 100dvh) {
+  canvas { max-height: calc(100dvh - 16px); }  /* dynamic viewport on mobile */
+}

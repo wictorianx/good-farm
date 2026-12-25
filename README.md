@@ -60,6 +60,22 @@ Works on phones and tablets: tap to act, **drag to pan** the farm and **pinch to
   for a day; prestige for a permanent +10% sell bonus; "while you were away"
   summary after offline time.
 
+### Incremental Game Features
+- **Prestige 2+ Legacy Bonuses**: Each prestige unlocks permanent bonuses:
+  - **Golden Seeds**: +10% XP per prestige
+  - **Factory Mastery**: +2 XP per product (Lv2+)
+  - **Water Efficiency**: Water lasts 20% longer (Lv3+)
+  - **Harvest Rush**: Helper harvests 5+ crops (Lv4+)
+  - **Season Mastery**: Seasons give +5% growth, max +25% (Lv5+)
+  - **Double Harvest**: 20%+ chance for doubled crops (Lv6+)
+  - **Order Mastery**: Orders pay +15% gold per prestige (Lv7+)
+  - **Fishing Pro**: Fish sell for +25% gold (Lv8+)
+
+### New Build Tab Features
+- **Fishing/Diving**: Fish from ponds, rivers, lakes, oceans
+- **Fishing Equipment**: Buy rods, nets, boats, submarines for better catches
+- **Water Bodies**: Placeable ponds and pools for fishing
+
 ## v0.4 highlights
 
 - **Traveling merchant**: a 🛺 merchant visits at random and pays **+50%** for

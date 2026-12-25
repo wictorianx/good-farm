@@ -1339,6 +1339,37 @@ function doPrestige() {
   sfx('levelup');
 }
 
+// --- Legacy Bonuses (Prestige 2+): These persist across resets ---
+const PRESTIGE_LEGACY = [
+  { name: 'Golden Seeds', desc: 'Harvests give +10% bonus XP', minPrestige: 1, effect: 'xpMult' },
+  { name: 'Factory Mastery', desc: 'Factory products give +2 XP instead of +1', minPrestige: 2, effect: 'factoryXp' },
+  { name: 'Water Efficiency', desc: 'Water lasts 20% longer', minPrestige: 3, effect: 'waterMult' },
+  { name: 'Harvest Rush', desc: 'Helper now harvests 5 crops (was 3)', minPrestige: 4, effect: 'helperCrops' },
+  { name: 'Season Mastery', desc: 'Seasons give +5% growth, max +25%', minPrestige: 5, effect: 'seasonMult' },
+  { name: 'Double Harvest', desc: '20% chance for double crops (mastered)', minPrestige: 6, effect: 'doubleChance' },
+  { name: 'Order Mastery', desc: 'Orders pay +15% gold per prestige', minPrestige: 7, effect: 'orderMult' },
+  { name: 'Fishing Pro', desc: 'Fish sell for +25% gold', minPrestige: 8, effect: 'fishMult' },
+];
+
+function getLegacyBonus(type) {
+  let bonus = 1;
+  for (const leg of PRESTIGE_LEGACY) {
+    if (leg.effect === type && S.prestige >= leg.minPrestige) {
+      switch (type) {
+        case 'xpMult': bonus *= 1.10; break;
+        case 'factoryXp': bonus = bonus; // handled in factory click
+        case 'waterMult': bonus *= 1.20; break;
+        case 'helperCrops': bonus = 5 + Math.floor(S.prestige / 2); break;
+        case 'seasonMult': bonus = 1 + 0.05 * Math.min(5, Math.floor(S.prestige / 5)); break;
+        case 'doubleChance': bonus = 0.20 + (S.prestige - 6) * 0.05; break;
+        case 'orderMult': bonus += 0.15 * S.prestige; break;
+        case 'fishMult': bonus = 1 + 0.25 * S.prestige; break;
+      }
+    }
+  }
+  return bonus;
+}
+
 // --- v0.5: classic-mode settings toggles ---
 function toggleSetting(key) {
   S.settings[key] = !S.settings[key];

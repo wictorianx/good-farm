@@ -1413,11 +1413,6 @@ function canPrestigeSkip() {
   return S.prestige >= 2 && S.prestigeStorage < 100;
 }
 
-// --- Prestige Storage (currency for time-skip purchases) ---
-function canPrestigeSkip() {
-  return S.prestige >= 2 && S.prestigeStorage < 100;
-}
-
 // --- Prestige Shop Items ---
 const PRESTIGE_SHOP = [
   { id: 'timeSkip', name: 'Time Skip', desc: 'Jump 10 minutes forward', cost: 15, effect: 'skip' },
@@ -1428,6 +1423,9 @@ const PRESTIGE_SHOP = [
   { id: 'prestigeRefill', name: 'Prestige Refill', desc: 'Earn 50 storage units', cost: 30, effect: 'refill' },
   { id: 'megaSkip', name: 'Mega Skip', desc: 'Jump 1 hour forward', cost: 60, effect: 'megaskip' },
   { id: 'freeFishing', name: 'Free Fishing', desc: 'First 50 fish caught are free', cost: 20, effect: 'fishfree' },
+  { id: 'timeWarp1', name: 'Time Warp', desc: 'Warp 1 hour - get gold & XP rewards', cost: 40, effect: 'timeWarp', hours: 1 },
+  { id: 'timeWarp2', name: 'Time Warp 2h', desc: 'Warp 2 hours - bigger rewards', cost: 75, effect: 'timeWarp', hours: 2 },
+  { id: 'timeWarp5', name: 'Time Warp 5h', desc: 'Warp 5 hours - massive rewards', cost: 150, effect: 'timeWarp', hours: 5 },
 ];
 
 function buyPrestigeItem(id) {
@@ -1477,6 +1475,18 @@ function buyPrestigeItem(id) {
     case 'fishfree':
       S.freeFish = (S.freeFish || 0) + 50;
       toast('Next 50 fish caught are free!');
+      break;
+    case 'timeWarp':
+      // For longer time skips, give rewards based on current farm state
+      const hours = item.hours || 1;
+      const secondsToSkip = hours * 3600;
+      // Give gold from crops/orders that would be ready
+      const skipGold = Math.floor((S.goldProductionRate || 0) * hours * 100);
+      const skipXpt = Math.floor((S.xpProductionRate || 0) * hours * 10);
+      S.gold = (S.gold || 0) + skipGold;
+      S.xp = (S.xp || 0) + skipXpt;
+      S.prestigeStorage = Math.min(100, (S.prestigeStorage || 0) + hours);
+      toast(`⏩ Warped through ${hours} hour(s)! Got ${skipGold}g, ${skipXpt}XP, +${hours} storage!`);
       break;
   }
 }

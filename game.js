@@ -155,10 +155,11 @@ const HOUSE = { cost: 10000, profit: 100, cycle: 100, max: 8, capCycles: 5 };
 // --- v0.6: Water Bodies & Fishing/Diving ---
 const WATER_BODY_DEFS = [
   { id: 'pond',    name: 'Pond',       icon: '🪹', cost: 0, unlockLvl: 1,  fishTime: 5,  catchChance: 0.3 },
+  { id: 'pool',    name: 'Pool',       icon: '⛲', cost: 1500, unlockLvl: 1, fishTime: 3,  catchChance: 0.25 }, // Early game pool
   { id: 'river',   name: 'River',      icon: '🌊', cost: 5000, unlockLvl: 3, fishTime: 7,  catchChance: 0.4 },
   { id: 'lake',    name: 'Lake',       icon: '🌊', cost: 15000, unlockLvl: 5, fishTime: 10, catchChance: 0.5 },
   { id: 'ocean',   name: 'Ocean',      icon: '🌊', cost: 50000, unlockLvl: 8, fishTime: 15, catchChance: 0.6 },
-  { id: 'pool',    name: 'Decorative Pool', icon: '⛲', cost: 2500, unlockLvl: 2, fishTime: 3, catchChance: 0.25 },
+  { id: 'hotspring', name: 'Hot Spring', icon: '♨️', cost: 25000, unlockLvl: 6, fishTime: 8, catchChance: 0.7, rareBonus: 2 }, // Rare fish bonus!
 ];
 
 const FISH_TYPES = [

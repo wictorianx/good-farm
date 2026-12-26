@@ -136,6 +136,14 @@ const DECOR_DEFS = [
   { id: 'snowman',       name: 'Snowman',        icon: '☃️', cost: 350, unlockedBy: 'winter' }, // Winter only
   { id: 'pumpkinpatch',  name: 'Pumpkin Patch',  icon: '🎃', cost: 400, unlockedBy: 'autumn' }, // Autumn only
   { id: 'summersun',     name: 'Summer Sun',     icon: '☀️', cost: 250, unlockedBy: 'summer' }, // Summer only
+  
+  // Premium decorations
+  { id: 'gazebo',        name: 'Gazebo',         icon: '🏛️', cost: 800 },
+  { id: 'obelisk',       name: 'Obelisk',        icon: '🗿', cost: 1200 },
+  { id: 'lantern',       name: 'Lantern',        icon: '🏮', cost: 300 },
+  { id: 'waterfall',     name: 'Waterfall',      icon: '💧', cost: 600 },
+  { id: 'rosebush',      name: 'Rose Bush',      icon: '🹁', cost: 200 },
+  { id: 'herbgarden',    name: 'Herb Garden',    icon: '🌿', cost: 350 },
 ];
 const DECOR_BY_ID = Object.fromEntries(DECOR_DEFS.map(d => [d.id, d]));
 function decorDef(id) { return DECOR_BY_ID[id]; }

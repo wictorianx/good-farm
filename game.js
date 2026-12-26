@@ -303,6 +303,10 @@ const QUESTS = [
   { title: 'Master Chef',       desc: 'Own 3 factories',                     reward: 1500, cur: s => Object.keys(s.factories).length, need: 3 },
   { title: 'Big Ranch',         desc: 'Expand to 64 plots',                  reward: 2000, cur: s => s.plotLevel,                   need: 2 },
   { title: 'Legendary Farmer',  desc: 'Harvest 250 crops',                   reward: 2500, cur: s => s.stats.harvests,              need: 250 },
+  { title: 'Fishing Legend',   desc: 'Catch 500 fish',                     reward: 3000, cur: s => s.stats.fishCaught,            need: 500 },
+  { title: 'Decoration Master',desc: 'Buy 20 decorations',                 reward: 2000, cur: s => Object.keys(s.decorInv).length,   need: 20 },
+  { title: 'Prestige Master',  desc: 'Prestige 10 times',                reward: 5000, cur: s => s.prestige,                    need: 10 },
+  { title: 'All Seasons',      desc: 'Experience all 4 seasons',         reward: 1500, cur: s => s.seasonsSeen,                 need: 4 },
 ];
 
 // Achievements (v0.4): permanent milestones, checked every tick.

@@ -189,6 +189,9 @@ const FISHING_EQUIP = {
   net:   { cost: 2000, catchMult: 2.0, rarityMult: 1.5 },
   boat:  { cost: 10000, catchMult: 3.0, rarityMult: 2.0, unlockLvl: 6 },
   submarine: { cost: 100000, catchMult: 5.0, rarityMult: 3.0, unlockLvl: 10, underwater: true },
+  // New fishing equipment
+  trawler:   { cost: 50000,  catchMult: 4.0, rarityMult: 2.5, unlockLvl: 8, name: 'Trawler' },
+  divingSuit: { cost: 25000, catchMult: 2.5, rarityMult: 2.0, unlockLvl: 5, name: 'Diving Suit' },
 };
 
 const PLOT_SETS = [

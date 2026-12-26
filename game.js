@@ -428,8 +428,9 @@ function sellPrice(id) {
 
 // Inventory cap per item type (barn upgrades raise it)
 function storageCap() {
-  if (!S.barn) return MAX_STACK;
-  return 250 + 150 * (Math.max(1, S.barnLvl) - 1);
+  const base = !S.barn ? MAX_STACK : 250 + 150 * (Math.max(1, S.barnLvl) - 1);
+  const mult = S.tempStorageMult || 1;
+  return Math.floor(base * mult);
 }
 
 // --- seasons ---
@@ -1425,13 +1426,34 @@ function buyPrestigeItem(id) {
   S.prestigeStorage -= item.cost;
   switch (item.effect) {
     case 'skip':
-      toast('⏩ Time skipped!');
+      // Skip time - simulate 10 minutes of updates
+      for (let i = 0; i < 600; i++) update(1);
+      toast('⏩ Time skipped 10 minutes!');
       break;
     case 'double':
+      // Set temporary boost
+      S.tempBoost = { type: 'speed', mult: 2, end: Date.now() + 300000 }; // 5 min
       toast('Production boosted 2x for 5 minutes!');
       break;
     case 'harvest':
+      S.freeHarvests = (S.freeHarvests || 0) + 10;
       toast('Next 10 harvests are free!');
+      break;
+    case 'grow':
+      // Temporarily increase growth rate
+      const origMult = seasonMult;
+      seasonMult = () => 1.5 * (origMult ? origMult() : 1);
+      setTimeout(() => { seasonMult = origMult; }, 1800000); // 30 min
+      toast('All crops grow 50% faster for 30 minutes!');
+      break;
+    case 'storage':
+      S.tempStorageMult = 2;
+      setTimeout(() => { S.tempStorageMult = 1; }, 3600000); // 1 hour
+      toast('Double storage cap for 1 hour!');
+      break;
+    case 'refill':
+      S.prestigeStorage = Math.min(100, (S.prestigeStorage || 0) + 50);
+      toast('Earned 50 prestige storage!');
       break;
   }
 }

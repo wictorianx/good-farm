@@ -144,6 +144,14 @@ const DECOR_DEFS = [
   { id: 'waterfall',     name: 'Waterfall',      icon: '💧', cost: 600 },
   { id: 'rosebush',      name: 'Rose Bush',      icon: '🹁', cost: 200 },
   { id: 'herbgarden',    name: 'Herb Garden',    icon: '🌿', cost: 350 },
+  
+  // Premium decorations - unlock with prestige or specific levels
+  { id: 'crystalgarden', name: 'Crystal Garden',  icon: '💎', cost: 2500, unlockPrestige: 10 },
+  { id: 'zengarden',     name: 'Zen Garden',      icon: '🪷', cost: 1500, unlockPrestige: 5 },
+  { id: 'firepit',       name: 'Fire Pit',        icon: '🔥', cost: 800 },
+  { id: 'cornfield',     name: 'Corn Field',      icon: '🌽', cost: 600 },
+  { id: 'orangetree',    name: 'Orange Tree',     icon: '🍊', cost: 700 },
+  { id: 'vineyard',      name: 'Vineyard',        icon: '🍇', cost: 900, unlockLevel: 7 },
 ];
 const DECOR_BY_ID = Object.fromEntries(DECOR_DEFS.map(d => [d.id, d]));
 function decorDef(id) { return DECOR_BY_ID[id]; }

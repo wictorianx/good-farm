@@ -154,12 +154,16 @@ const WATER_BODY_DEFS = [
 ];
 
 const FISH_TYPES = [
-  { id: 'minnow',     name: 'Minnow',   sell: 10,  rarity: 0.4 },
-  { id: 'trout',      name: 'Trout',    sell: 50,  rarity: 0.3 },
-  { id: 'bass',       name: 'Bass',     sell: 100, rarity: 0.2 },
-  { id: 'carp',       name: 'Carp',     sell: 200, rarity: 0.1 },
-  { id: 'shark',      name: 'Shark',    sell: 500, rarity: 0.05 },
-  { id: 'whale',      name: 'Whale',    sell: 2000, rarity: 0.01 },
+  { id: 'minnow',     name: 'Minnow',   sell: 10,  rarity: 0.4, season: 'any' },
+  { id: 'trout',      name: 'Trout',    sell: 50,  rarity: 0.3, season: 'spring' },
+  { id: 'bass',       name: 'Bass',     sell: 100, rarity: 0.2, season: 'summer' },
+  { id: 'carp',       name: 'Carp',     sell: 200, rarity: 0.1, season: 'autumn' },
+  { id: 'shark',      name: 'Shark',    sell: 500, rarity: 0.05, season: 'winter' },
+  { id: 'whale',      name: 'Whale',    sell: 2000, rarity: 0.01, season: 'any' },
+  { id: 'pufferfish', name: 'Pufferfish', sell: 75, rarity: 0.15, season: 'summer' },
+  { id: 'clownfish',  name: 'Clownfish', sell: 40, rarity: 0.25, season: 'spring' },
+  { id: 'tuna',       name: 'Tuna',     sell: 300, rarity: 0.08, season: 'any' },
+  { id: 'octopus',    name: 'Octopus',  sell: 150, rarity: 0.12, season: 'autumn' },
 ];
 
 // Equipment for fishing/diving

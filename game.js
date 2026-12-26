@@ -2809,6 +2809,50 @@ function drawBuildTab(x, y, w) {
     cb: buyHouse,
   });
   ry += 62;
+  // Fishing/Water Bodies section
+  button(x, ry, w, 30, '🎣 Fishing: ' + (S.fishingLoc ? 'ACTIVE' : 'STANDBY'), {
+    cb: () => {
+      if (S.fishingLoc) {
+        stopFishing();
+      } else {
+        toast('Click a water body on the farm to start fishing!');
+        sfx('error');
+      }
+    },
+    size: 12,
+    tip: 'Tap water bodies on the farm to fish',
+  });
+  ry += 40;
+  txt('Water Bodies: click on farm water to fish!', x, ry, 10, '#8a7f6a', 'left', 'middle');
+  ry += 12;
+  // Show water body slots
+  const waterCols = 3;
+  for (let i = 0; i < WATER_BODY_DEFS.length; i++) {
+    const col = i % waterCols, row = Math.floor(i / waterCols);
+    const wb = WATER_BODY_DEFS[i];
+    const unlocked = S.plotLevel >= wb.unlockLvl || wb.cost === 0;
+    const canAfford = (S.gold || 0) >= wb.cost;
+    drawDecorSlot(wb, x + col * 128, ry + row * 56, 124, 52, unlocked, canAfford);
+  }
+  ry += 80;
+  // Fishing Equipment
+  txt('Fishing Equipment:', x, ry, 10.5, '#8a7f6a', 'left', 'middle');
+  ry += 12;
+  for (const equip of ['rod', 'net', 'boat', 'submarine']) {
+    const e = FISHING_EQUIP[equip];
+    const owned = S.equipment && S.equipment[equip];
+    shopRow(x, ry, w, 48, {
+      icon: equip === 'rod' ? '🎣' : equip === 'net' ? '🕸️' : equip === 'boat' ? '🚣' : '🚜',
+      title: e.name + (owned ? '  ✔' : ' — ' + fmt(e.cost) + 'g'),
+      sub: 'Catch ×' + e.catchMult + (e.rarityMult > 1 ? ', Rarity ×' + e.rarityMult : ''),
+      right: owned ? '✓' : fmt(e.cost) + 'g',
+      dim: owned,
+      cb: owned ? null : () => buyFishingEquipment(equip),
+      tip: owned ? 'Owned' : 'Buy for ' + e.cost + 'g',
+    });
+    ry += 52;
+  }
+  ry += 20;
   // Decoration section
   button(x, ry, w, 30, '🎨 Decorate Mode: ' + (S.decorateMode ? 'ON' : 'OFF'), {
     cb: toggleDecorate,
@@ -2825,10 +2869,16 @@ function drawBuildTab(x, y, w) {
   }
 }
 
-function drawDecorSlot(def, x, y, w, h) {
-  const owned = S.decorInv[def.id] || 0;
+function drawDecorSlot(def, x, y, w, h, unlocked, canAfford) {
+  // Handle water bodies differently - they're buildings, not inventory items
+  const isWaterBody = WATER_BODY_DEFS && WATER_BODY_DEFS.find(d => d.id === def.id);
+  const hasStorage = S.decorInv && S.decorInv[def.id];
+  const owned = isWaterBody ? (S.plotLevel >= (def.unlockLvl || 0)) : (hasStorage || 0);
   const sel = S.decorSel === def.id;
-  ctx.fillStyle = sel ? '#4a5a2a' : '#3a3126';
+  unlocked = unlocked !== undefined ? unlocked : true;
+  canAfford = canAfford !== undefined ? canAfford : true;
+  
+  ctx.fillStyle = sel ? '#4a5a2a' : (owned ? '#3a3126' : '#3a2525');
   rr(x, y, w, h, 6);
   ctx.fill();
   if (sel) {
@@ -2837,18 +2887,40 @@ function drawDecorSlot(def, x, y, w, h) {
     ctx.stroke();
   }
   emoji(def.icon, x + 20, y + h / 2, 20);
+  
+  const canBuy = canAfford && (!isWaterBody || unlocked);
+  const displayText = isWaterBody 
+    ? (owned ? '✓' : (unlocked ? fmt(def.cost) + 'g' : '🔒 Lv' + (def.unlockLvl || 0)))
+    : (owned ? '· have ' + (hasStorage || 0) : fmt(def.cost) + 'g');
+  
   txt(def.name, x + 38, y + 16, 11.5, '#f0e6d2', 'left', 'middle');
-  txt(fmt(def.cost) + 'g' + (owned ? ' · have ' + owned : ''),
-      x + 38, y + 34, 10, owned ? '#ffd75e' : '#b8a888', 'left', 'middle');
-  // Main area: select (or buy first one)
-  hs(x, y, w - 20, h, () => selectDecor(def.id),
-     owned ? 'Select ' + def.name : 'Buy ' + def.name + ' (' + fmt(def.cost) + 'g)');
+  txt(displayText, x + 38, y + 34, 10, 
+      isWaterBody ? (owned ? '#ffd75e' : canBuy ? '#b8a888' : '#8a7777') :
+                  (hasStorage ? '#ffd75e' : canBuy ? '#b8a888' : '#8a7777'), 
+      'left', 'middle');
+  
+  // Main area: select or buy
+  const callback = () => {
+    if (isWaterBody) {
+      if (!owned && canBuy) startFishing(def.id);
+    } else if (owned) {
+      selectDecor(def.id);
+    } else if (canBuy) {
+      buyDecor(def.id);
+    }
+  };
+  hs(x, y, w - 20, h, callback, 
+     isWaterBody ? (owned ? 'Select decoration' : 'Buy water body (' + fmt(def.cost) + 'g)') 
+                 : (owned ? 'Select ' + def.name : 'Buy ' + def.name + ' (' + fmt(def.cost) + 'g)'));
+  
   // [+] buy-more button
-  ctx.fillStyle = '#5a4a2e';
-  rr(x + w - 20, y + 2, 18, 18, 4);
-  ctx.fill();
-  txt('+', x + w - 11, y + 11, 13, '#f0e6d2', 'center', 'middle');
-  hs(x + w - 20, y + 2, 18, 18, () => buyDecor(def.id), 'Buy one more ' + def.name);
+  if (!isWaterBody) {
+    ctx.fillStyle = canAfford ? '#5a4a2e' : '#3a3125';
+    rr(x + w - 20, y + 2, 18, 18, 4);
+    ctx.fill();
+    txt('+', x + w - 11, y + 11, 13, canAfford ? '#f0e6d2' : '#8a7777', 'center', 'middle');
+    hs(x + w - 20, y + 2, 18, 18, () => buyDecor(def.id), 'Buy one more ' + def.name);
+  }
 }
 
 function drawFactTab(x, y, w) {

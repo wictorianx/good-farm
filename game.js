@@ -309,6 +309,11 @@ const ACHIEVEMENTS = [
   { id: 'oldTimer',     name: 'Old Timer',     icon: '🌙', check: s => s.day >= 10 },
   { id: 'questMaster',  name: 'Quest Master',  icon: '📜', check: s => s.questIdx >= QUESTS.length },
   { id: 'landBaron',    name: 'Land Baron',    icon: '🚜', check: s => s.plotLevel >= PLOT_SETS.length - 1 },
+  { id: 'angler',       name: 'Angler',        icon: '🎣', check: s => s.stats.fishCaught >= 50 },
+  { id: 'oceanMaster',  name: 'Ocean Master',  icon: '🌊', check: s => s.stats.fishCaught >= 200 },
+  { id: 'decorator',    name: 'Decorator',     icon: '🌸', check: s => Object.keys(s.decorInv).length >= 5 },
+  { id: 'prestigeLord', name: 'Prestige Lord', icon: '⭐', check: s => s.prestige >= 5 },
+  { id: 'timeTraveler', name: 'Time Traveler', icon: '⏳', check: s => (s.stats.timeSkips || 0) >= 10 },
 ];
 
 // ----------------------------- STATE ----------------------------------

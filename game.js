@@ -1408,12 +1408,14 @@ function canPrestigeSkip() {
 
 // --- Prestige Shop Items ---
 const PRESTIGE_SHOP = [
-  { id: 'timeSkip', name: 'Time Skip', desc: 'Jump 5-13 minutes forward', cost: 10, effect: 'skip' },
-  { id: 'doubleSpeed', name: 'Production Boost', desc: '2x factory speed for 5 min', cost: 5, effect: 'double' },
-  { id: 'freeHarvest', name: 'Free Harvest', desc: 'Next 10 harvests are free', cost: 3, effect: 'harvest' },
-  { id: 'instantGrow', name: 'Instant Grow', desc: 'All crops grow 50% faster for 30 min', cost: 15, effect: 'grow' },
-  { id: 'storageBoost', name: 'Storage Boost', desc: 'Double storage cap for 1 hour', cost: 12, effect: 'storage' },
-  { id: 'prestigeRefill', name: 'Prestige Refill', desc: 'Earn 50 storage units', cost: 25, effect: 'refill' },
+  { id: 'timeSkip', name: 'Time Skip', desc: 'Jump 10 minutes forward', cost: 15, effect: 'skip' },
+  { id: 'doubleSpeed', name: 'Production Boost', desc: '2x factory speed for 5 min', cost: 8, effect: 'double' },
+  { id: 'freeHarvest', name: 'Free Harvest', desc: 'Next 10 harvests are free', cost: 5, effect: 'harvest' },
+  { id: 'instantGrow', name: 'Instant Grow', desc: 'All crops grow 50% faster for 30 min', cost: 20, effect: 'grow' },
+  { id: 'storageBoost', name: 'Storage Boost', desc: 'Double storage cap for 1 hour', cost: 15, effect: 'storage' },
+  { id: 'prestigeRefill', name: 'Prestige Refill', desc: 'Earn 50 storage units', cost: 30, effect: 'refill' },
+  { id: 'megaSkip', name: 'Mega Skip', desc: 'Jump 1 hour forward', cost: 60, effect: 'megaskip' },
+  { id: 'freeFishing', name: 'Free Fishing', desc: 'First 50 fish caught are free', cost: 20, effect: 'fishfree' },
 ];
 
 function buyPrestigeItem(id) {
@@ -1454,6 +1456,15 @@ function buyPrestigeItem(id) {
     case 'refill':
       S.prestigeStorage = Math.min(100, (S.prestigeStorage || 0) + 50);
       toast('Earned 50 prestige storage!');
+      break;
+    case 'megaskip':
+      // Skip 1 hour of updates (3600 seconds)
+      for (let i = 0; i < 3600; i++) update(1);
+      toast('⏩ Time skipped 1 hour!');
+      break;
+    case 'fishfree':
+      S.freeFish = (S.freeFish || 0) + 50;
+      toast('Next 50 fish caught are free!');
       break;
   }
 }

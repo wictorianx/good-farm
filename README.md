@@ -71,10 +71,14 @@ Works on phones and tablets: tap to act, **drag to pan** the farm and **pinch to
   - **Order Mastery**: Orders pay +15% gold per prestige (Lv7+)
   - **Fishing Pro**: Fish sell for +25% gold (Lv8+)
 
-### New Build Tab Features
-- **Fishing/Diving**: Fish from ponds, rivers, lakes, oceans
-- **Fishing Equipment**: Buy rods, nets, boats, submarines for better catches
-- **Water Bodies**: Placeable ponds and pools for fishing
+### Prestige Shop Tab (10 tabs total)
+- **Prestige Storage**: Convert gold to permanent currency (1000g → 1 storage unit)
+- **Time Skip**: Skip 5-13 minutes of waiting (10 storage)
+- **Production Boost**: 2x factory speed for 5 minutes (5 storage)
+- **Free Harvest**: Next 10 harvests are free (3 storage)
+- **Instant Grow**: All crops 50% faster for 30 minutes (15 storage)
+- **Storage Boost**: Double storage cap for 1 hour (12 storage)
+- **Prestige Refill**: Earn 50 storage units (25 storage)
 
 ## v0.4 highlights
 

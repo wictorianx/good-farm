@@ -1371,6 +1371,35 @@ function getLegacyBonus(type) {
   return bonus;
 }
 
+// --- Season Pass / Monthly Challenges ---
+const SEASON_CHALLENGES = {
+  spring: [
+    { desc: 'Harvest 50 crops', reward: 100, icon: '🌱' },
+    { desc: 'Make 20 factory products', reward: 200, icon: '🏭' },
+    { desc: 'Complete 5 orders', reward: 150, icon: '📦' },
+  ],
+  summer: [
+    { desc: 'Earn 5000g', reward: 200, icon: '☀️' },
+    { desc: 'Help 10 neighbor plots', reward: 100, icon: '🤝' },
+    { desc: 'Collect 20 eggs', reward: 150, icon: '🥚' },
+  ],
+  autumn: [
+    { desc: 'Harvest 100 crops', reward: 300, icon: '🍂' },
+    { desc: 'Steal 5 crops', reward: 250, icon: '🤫' },
+    { desc: 'Catch 30 fish', reward: 200, icon: '🎣' },
+  ],
+  winter: [
+    { desc: 'Don\'t let any crops wither', reward: 400, icon: '❄️' },
+    { desc: 'Make 50 products', reward: 350, icon: '🍰' },
+    { desc: 'Buy 10 decorations', reward: 300, icon: '🎨' },
+  ],
+};
+
+// --- Prestige Storage (currency for time-skip purchases) ---
+function canPrestigeSkip() {
+  return S.prestige >= 2 && S.prestigeStorage < 100;
+}
+
 // --- Prestige Storage (currency for time-skip purchases) ---
 function canPrestigeSkip() {
   return S.prestige >= 2 && S.prestigeStorage < 100;
@@ -1381,6 +1410,9 @@ const PRESTIGE_SHOP = [
   { id: 'timeSkip', name: 'Time Skip', desc: 'Jump 5-13 minutes forward', cost: 10, effect: 'skip' },
   { id: 'doubleSpeed', name: 'Production Boost', desc: '2x factory speed for 5 min', cost: 5, effect: 'double' },
   { id: 'freeHarvest', name: 'Free Harvest', desc: 'Next 10 harvests are free', cost: 3, effect: 'harvest' },
+  { id: 'instantGrow', name: 'Instant Grow', desc: 'All crops grow 50% faster for 30 min', cost: 15, effect: 'grow' },
+  { id: 'storageBoost', name: 'Storage Boost', desc: 'Double storage cap for 1 hour', cost: 12, effect: 'storage' },
+  { id: 'prestigeRefill', name: 'Prestige Refill', desc: 'Earn 50 storage units', cost: 25, effect: 'refill' },
 ];
 
 function buyPrestigeItem(id) {

@@ -58,6 +58,10 @@ function itemDef(id) {
     const c = CROPS_BY_ID[id];
     return { name: c.name, icon: c.icon, sell: c.sell };
   }
+  if (FISH_BY_ID[id]) {
+    const f = FISH_BY_ID[id];
+    return { name: f.name, icon: f.icon || '🐟', sell: f.sell };
+  }
   return PRODUCT_DEFS[id];
 }
 
@@ -171,27 +175,27 @@ const WATER_BODY_DEFS = [
 ];
 
 const FISH_TYPES = [
-  { id: 'minnow',     name: 'Minnow',   sell: 10,  rarity: 0.4, season: 'any' },
-  { id: 'trout',      name: 'Trout',    sell: 50,  rarity: 0.3, season: 'spring' },
-  { id: 'bass',       name: 'Bass',     sell: 100, rarity: 0.2, season: 'summer' },
-  { id: 'carp',       name: 'Carp',     sell: 200, rarity: 0.1, season: 'autumn' },
-  { id: 'shark',      name: 'Shark',    sell: 500, rarity: 0.05, season: 'winter' },
-  { id: 'whale',      name: 'Whale',    sell: 2000, rarity: 0.01, season: 'any' },
-  { id: 'pufferfish', name: 'Pufferfish', sell: 75, rarity: 0.15, season: 'summer' },
-  { id: 'clownfish',  name: 'Clownfish', sell: 40, rarity: 0.25, season: 'spring' },
-  { id: 'tuna',       name: 'Tuna',     sell: 300, rarity: 0.08, season: 'any' },
-  { id: 'octopus',    name: 'Octopus',  sell: 150, rarity: 0.12, season: 'autumn' },
+  { id: 'minnow',     name: 'Minnow',      icon: '🐟', sell: 10,   rarity: 0.4,  season: 'any' },
+  { id: 'trout',      name: 'Trout',       icon: '🐟', sell: 50,   rarity: 0.3,  season: 'spring' },
+  { id: 'bass',       name: 'Bass',        icon: '🐟', sell: 100,  rarity: 0.2,  season: 'summer' },
+  { id: 'carp',       name: 'Carp',        icon: '🐟', sell: 200,  rarity: 0.1,  season: 'autumn' },
+  { id: 'shark',      name: 'Shark',       icon: '🦈', sell: 500,  rarity: 0.05, season: 'winter' },
+  { id: 'whale',      name: 'Whale',       icon: '🐋', sell: 2000, rarity: 0.01, season: 'any' },
+  { id: 'pufferfish', name: 'Pufferfish',  icon: '🐡', sell: 75,   rarity: 0.15, season: 'summer' },
+  { id: 'clownfish',  name: 'Clownfish',   icon: '🐠', sell: 40,   rarity: 0.25, season: 'spring' },
+  { id: 'tuna',       name: 'Tuna',        icon: '🐟', sell: 300,  rarity: 0.08, season: 'any' },
+  { id: 'octopus',    name: 'Octopus',     icon: '🐙', sell: 150,  rarity: 0.12, season: 'autumn' },
 ];
+const FISH_BY_ID = Object.fromEntries(FISH_TYPES.map(f => [f.id, f]));
 
 // Equipment for fishing/diving
 const FISHING_EQUIP = {
-  rod:   { cost: 500,  catchMult: 1.5, rarityMult: 1.2 },
-  net:   { cost: 2000, catchMult: 2.0, rarityMult: 1.5 },
-  boat:  { cost: 10000, catchMult: 3.0, rarityMult: 2.0, unlockLvl: 6 },
-  submarine: { cost: 100000, catchMult: 5.0, rarityMult: 3.0, unlockLvl: 10, underwater: true },
-  // New fishing equipment
-  trawler:   { cost: 50000,  catchMult: 4.0, rarityMult: 2.5, unlockLvl: 8, name: 'Trawler' },
-  divingSuit: { cost: 25000, catchMult: 2.5, rarityMult: 2.0, unlockLvl: 5, name: 'Diving Suit' },
+  rod:        { name: 'Fishing Rod',  cost: 500,    catchMult: 1.5, rarityMult: 1.2 },
+  net:        { name: 'Fishing Net',  cost: 2000,   catchMult: 2.0, rarityMult: 1.5 },
+  divingSuit: { name: 'Diving Suit',  cost: 25000,  catchMult: 2.5, rarityMult: 2.0, unlockLvl: 5 },
+  boat:       { name: 'Rowboat',      cost: 10000,  catchMult: 3.0, rarityMult: 2.0, unlockLvl: 6 },
+  trawler:    { name: 'Trawler',      cost: 50000,  catchMult: 4.0, rarityMult: 2.5, unlockLvl: 8 },
+  submarine:  { name: 'Submarine',    cost: 100000, catchMult: 5.0, rarityMult: 3.0, unlockLvl: 10, underwater: true },
 };
 
 const PLOT_SETS = [
@@ -283,6 +287,7 @@ function freshStats() {
     products: 0, eggs: 0, milk: 0,
     goldEarned: 0, withered: 0, rains: 0,
     bushels: 0, orders: 0, stolen: 0, helped: 0,
+    fishCaught: 0, timeSkips: 0, fishByType: {},
   };
 }
 
@@ -380,6 +385,9 @@ function newGame() {
     prestige: 0,               // prestige count (+10% sell prices each)
     prestigeStorage: 0,        // currency from prestige saves (for time-skip, etc.)
     masterySeen: {},           // cropId -> highest mastery level announced
+    seasonsSeen: 0,            // how many distinct seasons experienced (max 4)
+    waterOwned: {},            // water body id -> true (one-time purchases)
+    lastSeasonIdx: 0,          // for tracking season changes
     savedAt: Date.now(),
   };
   fillTiles();
@@ -462,8 +470,13 @@ function sellPrice(id) {
 // Inventory cap per item type (barn upgrades raise it)
 function storageCap() {
   const base = !S.barn ? MAX_STACK : 250 + 150 * (Math.max(1, S.barnLvl) - 1);
-  const mult = S.tempStorageMult || 1;
+  const mult = (S.tempStorage && S.tempStorage.end > Date.now()) ? S.tempStorage.mult : 1;
   return Math.floor(base * mult);
+}
+
+// Active growth boost (Instant Grow prestige item)
+function tempGrowMult() {
+  return (S.tempGrow && S.tempGrow.end > Date.now()) ? S.tempGrow.mult : 1;
 }
 
 // --- seasons ---
@@ -735,8 +748,10 @@ function harvestTile(t, sellDirect) {
   const mLvl = masteryLevel(S.stats.byCrop[cid] || 0);
   const xpGain = 1 + (mLvl >= 1 ? 1 : 0) + (mLvl >= 3 ? 1 : 0);
 
+  // Prestige "Free Harvest" boost: next N harvests pay double
+  const freeBoost = (S.freeHarvests || 0) > 0;
   if (sellDirect) {
-    S.gold += sellPrice(cid);
+    S.gold += sellPrice(cid) * (freeBoost ? 2 : 1);
   } else {
     // Bonus yield: mastery (L2 15%, L3 30%) + random bushel (5%)
     let n = 1;
@@ -747,6 +762,7 @@ function harvestTile(t, sellDirect) {
       S.stats.bushels++;
       toast('🧺 Bushel bonus! +' + n + ' ' + c.name + '.');
     }
+    if (freeBoost) n *= 2;
     const cap = storageCap();
     const cur = S.inv[cid] || 0;
     if (cur >= cap) {
@@ -765,6 +781,10 @@ function harvestTile(t, sellDirect) {
     toast('⭐ ' + c.name + ' mastery ' + '★'.repeat(newLvl) +
           (newLvl === 3 ? ' — MASTERED!' : '!'));
     sfx('quest');
+  }
+  if (freeBoost) {
+    S.freeHarvests--;
+    if (S.freeHarvests === 0) toast('Free Harvest boost used up.');
   }
   sfx('harvest');
   t.st = 'plow';
@@ -1435,6 +1455,7 @@ function canPrestigeSkip() {
 }
 
 // --- Prestige Shop Items ---
+const PRESTIGE_STORAGE_CAP = 500;
 const PRESTIGE_SHOP = [
   { id: 'timeSkip', name: 'Time Skip', desc: 'Jump 10 minutes forward', cost: 15, effect: 'skip' },
   { id: 'doubleSpeed', name: 'Production Boost', desc: '2x factory speed for 5 min', cost: 8, effect: 'double' },
@@ -1461,6 +1482,7 @@ function buyPrestigeItem(id) {
     case 'skip':
       // Skip time - simulate 10 minutes of updates
       for (let i = 0; i < 600; i++) update(1);
+      S.stats.timeSkips = (S.stats.timeSkips || 0) + 1;
       toast('⏩ Time skipped 10 minutes!');
       break;
     case 'double':
@@ -1472,43 +1494,46 @@ function buyPrestigeItem(id) {
       S.freeHarvests = (S.freeHarvests || 0) + 10;
       toast('Next 10 harvests are free!');
       break;
-    case 'grow':
-      // Temporarily increase growth rate
-      const origMult = seasonMult;
-      seasonMult = () => 1.5 * (origMult ? origMult() : 1);
-      setTimeout(() => { seasonMult = origMult; }, 1800000); // 30 min
-      toast('All crops grow 50% faster for 30 minutes!');
+    case 'grow': {
+      // Temporarily increase growth rate (state-based so it stacks & survives reloads)
+      const nowGrow = Date.now();
+      const growBase = (S.tempGrow && S.tempGrow.end > nowGrow) ? S.tempGrow.mult : 1;
+      S.tempGrow = { mult: Math.min(3, growBase * 1.5), end: nowGrow + 1800000 }; // 30 min, stacks up to 3x
+      toast('🌱 All crops grow ×' + S.tempGrow.mult + ' for 30 minutes!');
       break;
-    case 'storage':
-      S.tempStorageMult = 2;
-      setTimeout(() => { S.tempStorageMult = 1; }, 3600000); // 1 hour
+    }
+    case 'storage': {
+      S.tempStorage = { mult: 2, end: Date.now() + 3600000 }; // 1 hour
       toast('Double storage cap for 1 hour!');
       break;
+    }
     case 'refill':
-      S.prestigeStorage = Math.min(100, (S.prestigeStorage || 0) + 50);
+      S.prestigeStorage = Math.min(PRESTIGE_STORAGE_CAP, (S.prestigeStorage || 0) + 50);
       toast('Earned 50 prestige storage!');
       break;
     case 'megaskip':
       // Skip 1 hour of updates (3600 seconds)
       for (let i = 0; i < 3600; i++) update(1);
+      S.stats.timeSkips = (S.stats.timeSkips || 0) + 1;
       toast('⏩ Time skipped 1 hour!');
       break;
     case 'fishfree':
       S.freeFish = (S.freeFish || 0) + 50;
       toast('Next 50 fish caught are free!');
       break;
-    case 'timeWarp':
+    case 'timeWarp': {
       // For longer time skips, give rewards based on current farm state
       const hours = item.hours || 1;
-      const secondsToSkip = hours * 3600;
-      // Give gold from crops/orders that would be ready
-      const skipGold = Math.floor((S.goldProductionRate || 0) * hours * 100);
-      const skipXpt = Math.floor((S.xpProductionRate || 0) * hours * 10);
-      S.gold = (S.gold || 0) + skipGold;
-      S.xp = (S.xp || 0) + skipXpt;
-      S.prestigeStorage = Math.min(100, (S.prestigeStorage || 0) + hours);
-      toast(`⏩ Warped through ${hours} hour(s)! Got ${skipGold}g, ${skipXpt}XP, +${hours} storage!`);
+      // Estimate gold/XP production based on harvests and products
+      const estGold = Math.max(100, Math.floor((S.stats.goldEarned / Math.max(1, S.day)) * hours * 0.5));
+      const estXp = Math.max(10, Math.floor((S.stats.harvests / Math.max(1, S.day)) * hours * 0.3));
+      S.gold = (S.gold || 0) + estGold;
+      S.xp = (S.xp || 0) + estXp;
+      S.prestigeStorage = Math.min(PRESTIGE_STORAGE_CAP, (S.prestigeStorage || 0) + hours);
+      S.stats.timeSkips = (S.stats.timeSkips || 0) + 1;
+      toast(`⏩ Warped through ${hours} hour(s)! Got ${fmt(estGold)}g, ${estXp}XP, +${hours} storage!`);
       break;
+    }
   }
 }
 
@@ -1556,7 +1581,7 @@ function witherCrop(t) {
 function update(dt) {
   const classicWater = S.settings.classicWater;
   if (classicWater) S.water = Math.max(0, S.water - dt);
-  const growMult = seasonMult();
+  const growMult = seasonMult() * tempGrowMult();
 
   // Crops: grow only while watered; wither after staying dry too long.
   // Weeds/pests pause growth and ruin the crop if ignored too long.
@@ -1604,11 +1629,13 @@ function update(dt) {
     h.t = Math.min(h.t + dt, HOUSE.cycle * HOUSE.capCycles);
   }
 
-  // Factories
+  // Factories (Production Boost prestige item speeds these up)
+  const boostActive = S.tempBoost && S.tempBoost.end > Date.now();
+  const speedMult = boostActive ? S.tempBoost.mult : 1;
   for (const id in S.factories) {
     const f = S.factories[id];
     if (f.st === 'run') {
-      f.t += dt;
+      f.t += dt * speedMult;
       const pt = procTime(FACTORY_BY_ID[id], f);
       if (f.t >= pt) { f.st = 'done'; f.t = pt; }
     }
@@ -1617,6 +1644,12 @@ function update(dt) {
   // Day/night cycle + seasons
   S.dayT += dt;
   if (S.dayT >= DAY_LEN) { S.dayT -= DAY_LEN; S.day++; }
+  // Track distinct seasons experienced (for the All Seasons quest)
+  const curSeason = seasonIdx();
+  if (curSeason !== (S.lastSeasonIdx || 0)) {
+    S.seasonsSeen = Math.min(4, (S.seasonsSeen || 0) + 1);
+    S.lastSeasonIdx = curSeason;
+  }
 
   // Weather: rain auto-waters every crop, washes away weeds, and
   // keeps the classic global meter full. Winters rain more often.
@@ -1759,8 +1792,8 @@ function update(dt) {
   // Fishing timer
   if (S.fishingLoc?.active) {
     S.fishingLoc.timer += dt;
-    const rodMult = S.equipment.rod ? FISHING_EQUIP.rod.catchMult : 1;
-    const catchInterval = 2 / rodMult;
+    const { catchMult } = fishEquipMults();
+    const catchInterval = 2 / catchMult;
     if (S.fishingLoc.timer >= catchInterval) {
       S.fishingLoc.timer = 0;
       tryCatchFish();
@@ -1868,6 +1901,10 @@ function migrate() {
   if (typeof S.helper !== 'number') S.helper = 0;
   if (typeof S.helperT !== 'number') S.helperT = 0;
   if (typeof S.prestige !== 'number') S.prestige = 0;
+  if (typeof S.prestigeStorage !== 'number') S.prestigeStorage = 0;
+  if (typeof S.seasonsSeen !== 'number') S.seasonsSeen = 0;
+  if (typeof S.lastSeasonIdx !== 'number') S.lastSeasonIdx = 0;
+  if (!S.waterOwned || typeof S.waterOwned !== 'object') S.waterOwned = {};
   if (!S.masterySeen || typeof S.masterySeen !== 'object') S.masterySeen = {};
   if (typeof S.barnLvl !== 'number') S.barnLvl = S.barn ? 1 : 0;
   // tiles gained weed/fert fields in v0.5
@@ -2914,17 +2951,18 @@ function drawBuildTab(x, y, w) {
   // Fishing Equipment
   txt('Fishing Equipment:', x, ry, 10.5, '#8a7f6a', 'left', 'middle');
   ry += 12;
-  for (const equip of ['rod', 'net', 'boat', 'submarine']) {
+  for (const equip of ['rod', 'net', 'divingSuit', 'boat', 'trawler', 'submarine']) {
     const e = FISHING_EQUIP[equip];
     const owned = S.equipment && S.equipment[equip];
+    const lvlOk = !e.unlockLvl || levelInfo().level >= e.unlockLvl;
     shopRow(x, ry, w, 48, {
-      icon: equip === 'rod' ? '🎣' : equip === 'net' ? '🕸️' : equip === 'boat' ? '🚣' : '🚜',
-      title: e.name + (owned ? '  ✔' : ' — ' + fmt(e.cost) + 'g'),
+      icon: equip === 'rod' ? '🎣' : equip === 'net' ? '🕸️' : equip === 'divingSuit' ? '🤿' : equip === 'boat' ? '🚣' : equip === 'trawler' ? '🚢' : '🚜',
+      title: (e.name || equip) + (owned ? '  ✔' : lvlOk ? ' — ' + fmt(e.cost) + 'g' : '  🔒 Lv' + e.unlockLvl),
       sub: 'Catch ×' + e.catchMult + (e.rarityMult > 1 ? ', Rarity ×' + e.rarityMult : ''),
-      right: owned ? '✓' : fmt(e.cost) + 'g',
-      dim: owned,
-      cb: owned ? null : () => buyFishingEquipment(equip),
-      tip: owned ? 'Owned' : 'Buy for ' + e.cost + 'g',
+      right: owned ? '✓' : lvlOk ? fmt(e.cost) + 'g' : '🔒',
+      dim: owned || !lvlOk,
+      cb: owned || !lvlOk ? null : () => buyFishingEquipment(equip),
+      tip: owned ? 'Owned' : !lvlOk ? 'Unlocks at level ' + e.unlockLvl : 'Buy for ' + e.cost + 'g',
     });
     ry += 52;
   }
@@ -2949,7 +2987,8 @@ function drawDecorSlot(def, x, y, w, h, unlocked, canAfford) {
   // Handle water bodies differently - they're buildings, not inventory items
   const isWaterBody = WATER_BODY_DEFS && WATER_BODY_DEFS.find(d => d.id === def.id);
   const hasStorage = S.decorInv && S.decorInv[def.id];
-  const owned = isWaterBody ? (S.plotLevel >= (def.unlockLvl || 0)) : (hasStorage || 0);
+  const owned = isWaterBody ? !!S.waterOwned[def.id] : (hasStorage || 0);
+  const lvlOk = !isWaterBody || !def.unlockLvl || levelInfo().level >= def.unlockLvl;
   const sel = S.decorSel === def.id;
   unlocked = unlocked !== undefined ? unlocked : true;
   canAfford = canAfford !== undefined ? canAfford : true;
@@ -2964,9 +3003,9 @@ function drawDecorSlot(def, x, y, w, h, unlocked, canAfford) {
   }
   emoji(def.icon, x + 20, y + h / 2, 20);
   
-  const canBuy = canAfford && (!isWaterBody || unlocked);
+  const canBuy = canAfford && (!isWaterBody || (unlocked && lvlOk));
   const displayText = isWaterBody 
-    ? (owned ? '✓' : (unlocked ? fmt(def.cost) + 'g' : '🔒 Lv' + (def.unlockLvl || 0)))
+    ? (owned ? '✓ Fishing' : (!lvlOk ? '🔒 Lv' + def.unlockLvl : (canBuy ? fmt(def.cost) + 'g' : fmt(def.cost) + 'g')))
     : (owned ? '· have ' + (hasStorage || 0) : fmt(def.cost) + 'g');
   
   txt(def.name, x + 38, y + 16, 11.5, '#f0e6d2', 'left', 'middle');
@@ -2978,7 +3017,7 @@ function drawDecorSlot(def, x, y, w, h, unlocked, canAfford) {
   // Main area: select or buy
   const callback = () => {
     if (isWaterBody) {
-      if (!owned && canBuy) startFishing(def.id);
+      startFishing(def.id);
     } else if (owned) {
       selectDecor(def.id);
     } else if (canBuy) {
@@ -2986,7 +3025,7 @@ function drawDecorSlot(def, x, y, w, h, unlocked, canAfford) {
     }
   };
   hs(x, y, w - 20, h, callback, 
-     isWaterBody ? (owned ? 'Select decoration' : 'Buy water body (' + fmt(def.cost) + 'g)') 
+     isWaterBody ? (owned ? 'Fish at the ' + def.name : (!lvlOk ? 'Unlocks at level ' + def.unlockLvl : 'Buy ' + def.name + ' (' + fmt(def.cost) + 'g)'))
                  : (owned ? 'Select ' + def.name : 'Buy ' + def.name + ' (' + fmt(def.cost) + 'g)'));
   
   // [+] buy-more button
@@ -3197,7 +3236,7 @@ function drawPrestigeTab(x, y, w) {
   
   // Prestige storage
   const ps = S.prestigeStorage || 0;
-  txt('Storage: ' + fmt(ps) + ' / 100 max', x, ry, 12, ps > 50 ? '#8ee08e' : '#e8dcc0', 'left', 'middle');
+  txt('Storage: ' + fmt(ps) + ' / ' + PRESTIGE_STORAGE_CAP + ' max', x, ry, 12, ps > 50 ? '#8ee08e' : '#e8dcc0', 'left', 'middle');
   ry += 25;
   
   // How to earn storage
@@ -3205,12 +3244,12 @@ function drawPrestigeTab(x, y, w) {
     cb: () => {
       if ((S.gold || 0) < 1000) { toast('Need 1000g to convert'); return; }
       S.gold -= 1000;
-      S.prestigeStorage = Math.min(100, (S.prestigeStorage || 0) + Math.floor(1000 / 1000));
+      S.prestigeStorage = Math.min(PRESTIGE_STORAGE_CAP, (S.prestigeStorage || 0) + Math.floor(1000 / 1000));
       toast('Converted 1000g → ' + (S.prestigeStorage || 0) + ' storage!');
     },
     size: 12.5,
     enabled: (S.gold || 0) >= 1000,
-    tip: 'Convert gold (1000g → 1 storage unit, cap 100)',
+    tip: 'Convert gold (1000g → 1 storage unit, cap ' + PRESTIGE_STORAGE_CAP + ')',
   });
   ry += 45;
   
@@ -3813,30 +3852,60 @@ if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator &&
 
 
 // --- Fishing/Diving Mechanics ---
+function fishEquipMults() {
+  // Best owned equipment wins for each multiplier (no double-dipping)
+  let catchMult = 1, rarityMult = 1;
+  for (const id in FISHING_EQUIP) {
+    if (S.equipment && S.equipment[id]) {
+      catchMult = Math.max(catchMult, FISHING_EQUIP[id].catchMult);
+      rarityMult = Math.max(rarityMult, FISHING_EQUIP[id].rarityMult);
+    }
+  }
+  return { catchMult, rarityMult };
+}
+
+function currentSeasonName() {
+  const names = ['spring', 'summer', 'autumn', 'winter'];
+  return names[seasonIdx()] || 'any';
+}
+
 function tryCatchFish() {
   if (!S.fishingLoc) return false;
   const loc = S.fishingLoc;
   const def = WATER_BODY_DEFS.find(d => d.id === loc.type);
   if (!def) return false;
   
-  const rodMult = S.equipment.rod ? FISHING_EQUIP.rod.catchMult : 1;
-  const rarityMult = S.equipment.net ? FISHING_EQUIP.net.rarityMult : 1;
-  
+  const { catchMult, rarityMult: equipRarity } = fishEquipMults();
+  // Water bodies like the Hot Spring can boost rarity (def.rareBonus)
+  const rarityMult = equipRarity * (def.rareBonus || 1);
   const roll = Math.random();
-  const catchProb = def.catchChance * rodMult * (S.equipment.net || 1);
+  const catchProb = Math.min(0.95, def.catchChance * catchMult);
+  // Prestige "Free Fishing": guaranteed catches until the counter runs out
+  const guaranteed = (S.freeFish || 0) > 0;
+  if (guaranteed) S.freeFish--;
   
-  if (roll < catchProb) {
-    let rollRank = Math.random();
+  if (guaranteed || roll < catchProb) {
+    // Weighted pick — in-season fish are 3x more likely, off-season 0.5x
+    const season = currentSeasonName();
+    const weights = FISH_TYPES.map(f => {
+      let w = f.rarity;
+      if (f.season === season) w *= 3;
+      else if (f.season !== 'any') w *= 0.5;
+      return w * (f.rarity >= 0.2 ? 1 : rarityMult);
+    });
+    const total = weights.reduce((a, b) => a + b, 0);
+    let pick = Math.random() * total;
     let fish = FISH_TYPES[0];
-    for (const f of FISH_TYPES) {
-      if (rollRank < f.rarity * rarityMult) {
-        fish = f;
-        break;
-      }
-      rollRank -= f.rarity;
+    for (let i = 0; i < FISH_TYPES.length; i++) {
+      pick -= weights[i];
+      if (pick <= 0) { fish = FISH_TYPES[i]; break; }
     }
     S.inv[fish.id] = (S.inv[fish.id] || 0) + 1;
-    toast('Caught a ' + fish.name + '!');
+    S.stats.fishCaught = (S.stats.fishCaught || 0) + 1;
+    S.stats.fishByType = S.stats.fishByType || {};
+    S.stats.fishByType[fish.id] = (S.stats.fishByType[fish.id] || 0) + 1;
+    const rare = fish.rarity <= 0.05 ? ' ✨ RARE!' : '';
+    toast('Caught a ' + fish.name + '!' + rare);
     sfx('collect');
     return true;
   }
@@ -3846,10 +3915,15 @@ function tryCatchFish() {
 function startFishing(type, subType) {
   const def = WATER_BODY_DEFS.find(d => d.id === type);
   if (!def) { toast('No such water body!'); return; }
-  const cost = def.cost;
-  if (S.gold < cost) { toast('Need ' + fmt(cost) + 'g for the ' + def.name); return; }
-  
-  S.gold -= cost;
+  // One-time purchase — once owned, fishing there is free forever.
+  if (!S.waterOwned[type]) {
+    const lvl = levelInfo().level;
+    if (def.unlockLvl && lvl < def.unlockLvl) { toast('The ' + def.name + ' unlocks at level ' + def.unlockLvl + '!'); sfx('error'); return; }
+    if (S.gold < def.cost) { toast('Need ' + fmt(def.cost) + 'g for the ' + def.name); sfx('error'); return; }
+    S.gold -= def.cost;
+    S.waterOwned[type] = true;
+    toast('Bought the ' + def.name + '!');
+  }
   S.fishingLoc = { type, subType, timer: 0, active: true };
   toast('Fishing at the ' + def.name + '! Tap to catch fish...');
 }
@@ -3865,14 +3939,17 @@ function stopFishing() {
 function buyFishingEquipment(type) {
   const equip = FISHING_EQUIP[type];
   if (!equip) return;
-  if (S.gold < equip.cost) { toast('Need ' + fmt(equip.cost) + 'g for ' + type); return; }
-  if (S.equipment && S.equipment[type]) return toast(type + ' already purchased!');
+  const name = equip.name || type;
+  if (equip.unlockLvl && levelInfo().level < equip.unlockLvl) {
+    toast(name + ' unlocks at level ' + equip.unlockLvl + '!'); sfx('error'); return;
+  }
+  if (S.gold < equip.cost) { toast('Need ' + fmt(equip.cost) + 'g for ' + name); sfx('error'); return; }
+  if (S.equipment && S.equipment[type]) return toast(name + ' already purchased!');
   
   if (!S.equipment) S.equipment = {};
   S.gold -= equip.cost;
   S.equipment[type] = true;
-  if (type === 'boat') toast('Rowboat purchased! Deep sea fishing unlocked.');
-  else if (type === 'submarine') toast('Submarine purchased! Underwater treasure hunting enabled!');
-  else toast(type + ' purchased!');
+  toast(name + ' purchased! Catch rate ×' + equip.catchMult + '.');
+  sfx('buy');
 }
 requestAnimationFrame(frame);

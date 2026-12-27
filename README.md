@@ -1,27 +1,44 @@
 # İyi Çiftlik (Best Farm) — HTML5 Canvas Remake
 
-A FarmVille-style farm game implemented from `GAMEPLAY.md`. Now an **incremental/prestige game** with multiple rebirth layers, APK builds, and active development.
+A FarmVille-style farm game implemented from `GAMEPLAY.md`. Now an **incremental/prestige game** with multiple rebirth layers, fishing, seasonal content, and active development.
 
 ## Run
 
 ### Quick Start
 Just open `index.html` in any modern browser (double-click it, or drag it into the window). No server or build step needed. Progress autosaves to your browser every 10 seconds (via `localStorage`), and the farm keeps running while the tab is hidden or closed (capped at 1 hour of catch-up).
 
-### As APK (Android)
-Run the GitHub Actions workflow to build a signed APK. Required secrets:
-- `ANDROID_KEYSTORE` (base64 encoded)
-- `KEY_ALIAS`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`
+### Deploy (GitHub Pages)
+> **Important:** GitHub Pages only works for **public** repos on the free plan.
+> This repo is currently private, so Pages cannot serve it until you either:
+> 1. Make the repo public (Settings → General → Danger Zone → Change visibility), then
+>    go to Settings → Pages → Source: **GitHub Actions**. The workflow deploys automatically
+>    on every push to `master`. Site URL: `https://wictorianx.github.io/good-farm/`
+> 2. Or upgrade to GitHub Pro to keep the repo private with Pages.
+>
+> There is no "1 page per account" limit — every repo can have its own Pages site,
+> plus one `username.github.io` user site. (Real limits: 1GB/site, ~100GB/month bandwidth.)
 
-Or download pre-built APKs from Releases.
+### Deploy (Firebase Hosting — free, works with private repos)
+1. Create a project at https://console.firebase.google.com
+2. Get a service account key: Project Settings → Service Accounts → Generate new private key
+3. In GitHub: Settings → Secrets and variables → Actions, add:
+   - `FIREBASE_SERVICE_ACCOUNT` — the entire JSON key file contents
+   - `FIREBASE_PROJECT_ID` — your Firebase project id
+4. Push to `master` — the `deploy-firebase` job picks it up automatically
+   (it stays skipped until those secrets exist).
+   Or deploy once manually: `npm i -g firebase-tools && firebase login && firebase deploy`
+   (`firebase.json` in this repo is pre-configured, including no-cache headers for `sw.js`).
 
 ### As PWA (Progressive Web App)
-Visit https://iyi-ciftlik.com or install from browser menu. Works offline with service worker caching.
+Once deployed, open the site and use your browser's "Install app" / "Add to Home Screen".
+Works offline via the service worker.
 
 ### Local Development
 ```bash
 npm run dev      # Start dev server at http://localhost:8080
-npm test         # Run test suite
-npm run lint     # Validate syntax
+npm test         # Run validation suite
+node smoke-test.js  # Run functional smoke tests (real game logic)
+node --check game.js # Validate syntax
 ```
 
 ## Files
@@ -30,11 +47,13 @@ npm run lint     # Validate syntax
 |------|---------|
 | `index.html` | Page shell + canvas element |
 | `style.css` | Page styling, mobile touch/viewport rules |
-| `game.js` | All game logic (126KB minified) |
+| `game.js` | All game logic (~145KB, single file, no build step) |
 | `manifest.json` | PWA manifest for installability |
 | `icon.svg` | App icon |
 | `sw.js` | Service worker for offline support |
-| `test-suite.js` | Comprehensive test runner |
+| `test-suite.js` | Validation suite (structure checks) |
+| `smoke-test.js` | Functional tests — runs real game logic in a VM |
+| `firebase.json` | Firebase Hosting config (no-cache headers for PWA) |
 | `PROGRESS.md` | Full development roadmap |
 
 ## Mobile

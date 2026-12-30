@@ -2262,7 +2262,7 @@ function drawWeatherOverlay() {
   ctx.beginPath();
   ctx.rect(VIEW.x, VIEW.y, VIEW.w, VIEW.h);
   ctx.clip();
-  const t = performance.now() / 1000;
+  const t = _frameNow / 1000;
   if (S.weather.kind === 'rain') {
     ctx.fillStyle = 'rgba(70,100,150,.14)';
     ctx.fillRect(VIEW.x, VIEW.y, VIEW.w, VIEW.h);
@@ -2303,7 +2303,7 @@ function drawMerchantCart() {
   ctx.beginPath();
   ctx.rect(VIEW.x, VIEW.y, VIEW.w, VIEW.h);
   ctx.clip();
-  const t = performance.now() / 1000;
+  const t = _frameNow / 1000;
   const span = VIEW.w + 140;
   const x = VIEW.x + VIEW.w + 70 - ((t * 45) % span);
   const y = VIEW.y + VIEW.h - 26 + Math.sin(t * 7) * 2;

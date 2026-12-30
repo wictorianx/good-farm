@@ -87,15 +87,26 @@ jobs:
     - name: Install Cordova
       run: npm install -g cordova
 
+    - name: Setup Java (JDK 17 for Android Gradle)
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+
     - name: Setup Android SDK
       uses: android-actions/setup-android@v3
+
+    - name: Accept Android SDK licenses
+      run: |
+        mkdir -p "$ANDROID_HOME/licenses" || true
+        yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
 
     - name: Stage web assets for Cordova (www/)
       run: |
         mkdir -p www
         cp index.html game.js style.css manifest.json sw.js icon.svg www/
 
-    - name: Create Cordova config
+    - name: Create Cordova config.xml
       run: |
         test -f config.xml || cat > config.xml <<'EOF'
         <?xml version='1.0' encoding='utf-8'?>

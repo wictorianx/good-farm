@@ -2303,7 +2303,7 @@ function drawBuildings() {
       tip: 'Buy the next farm expansion',
     });
   } else {
-    txt('Farm fully expanded — ' + ps.plots + ' plots!', bx + 12, BUILD_Y2 + BUILD_H / 2, 12, '#c9d97a', 'left', 'middle');
+    txt('Farm fully expanded — ' + PLOT_SETS[S.plotLevel].plots + ' plots!', bx + 12, BUILD_Y2 + BUILD_H / 2, 12, '#c9d97a', 'left', 'middle');
   }
 }
 

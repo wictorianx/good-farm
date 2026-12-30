@@ -8,26 +8,17 @@ A FarmVille-style farm game implemented from `GAMEPLAY.md`. Now an **incremental
 Just open `index.html` in any modern browser (double-click it, or drag it into the window). No server or build step needed. Progress autosaves to your browser every 10 seconds (via `localStorage`), and the farm keeps running while the tab is hidden or closed (capped at 1 hour of catch-up).
 
 ### Deploy (GitHub Pages)
-> **Important:** GitHub Pages only works for **public** repos on the free plan.
-> This repo is currently private, so Pages cannot serve it until you either:
-> 1. Make the repo public (Settings → General → Danger Zone → Change visibility), then
->    go to Settings → Pages → Source: **GitHub Actions**. The workflow deploys automatically
->    on every push to `master`. Site URL: `https://wictorianx.github.io/good-farm/`
-> 2. Or upgrade to GitHub Pro to keep the repo private with Pages.
->
-> There is no "1 page per account" limit — every repo can have its own Pages site,
-> plus one `username.github.io` user site. (Real limits: 1GB/site, ~100GB/month bandwidth.)
+GitHub Pages deploys automatically on every push to `master` via GitHub Actions.
+Site URL: `https://wictorianx.github.io/good-farm/`
 
-### Deploy (Firebase Hosting — free, works with private repos)
-1. Create a project at https://console.firebase.google.com
-2. Get a service account key: Project Settings → Service Accounts → Generate new private key
-3. In GitHub: Settings → Secrets and variables → Actions, add:
-   - `FIREBASE_SERVICE_ACCOUNT` — the entire JSON key file contents
-   - `FIREBASE_PROJECT_ID` — your Firebase project id
-4. Push to `master` — the `deploy-firebase` job picks it up automatically
-   (it stays skipped until those secrets exist).
-   Or deploy once manually: `npm i -g firebase-tools && firebase login && firebase deploy`
-   (`firebase.json` in this repo is pre-configured, including no-cache headers for `sw.js`).
+The workflow runs three jobs on every push:
+- **validate** — syntax check + test suites
+- **deploy-pages** — deploys the site to GitHub Pages
+- **build-apk** — builds a Cordova/Gradle debug APK and attaches it to a GitHub Release
+
+Download the latest APK from the [Releases page](https://github.com/wictorianx/good-farm/releases) (tag `debug-<date>-<build>`). Debug builds are unsigned — for testing only.
+
+Firebase Hosting was removed — the game is fully client-side (localStorage saves), so GitHub Pages is sufficient.
 
 ### As PWA (Progressive Web App)
 Once deployed, open the site and use your browser's "Install app" / "Add to Home Screen".
@@ -53,7 +44,7 @@ node --check game.js # Validate syntax
 | `sw.js` | Service worker for offline support |
 | `test-suite.js` | Validation suite (structure checks) |
 | `smoke-test.js` | Functional tests — runs real game logic in a VM |
-| `firebase.json` | Firebase Hosting config (no-cache headers for PWA) |
+| `.github/workflows/build.yml` | CI: validate, deploy-pages, build-apk, release-apk |
 | `PROGRESS.md` | Full development roadmap |
 
 ## Mobile

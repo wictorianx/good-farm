@@ -3199,18 +3199,27 @@ function drawStatsTab(x, y, w) {
       ' · 🤫 Steals ' + S.stats.stolen + ' · 🤝 Helps ' + S.stats.helped,
       x, y + 210, 11, '#e8dcc0', 'left', 'middle');
 
-  txt('🏗️ Buildings & Tools', x, y + 232, 12.5, '#ffd75e', 'left', 'middle', 'bold');
+  txt('🎣 Fishing', x, y + 232, 12.5, '#ffd75e', 'left', 'middle', 'bold');
+  const fishTotal = S.stats.fishCaught || 0;
+  const fishByType = S.stats.fishByType || {};
+  const topFish = Object.entries(fishByType).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const fishStr = topFish.length
+    ? topFish.map(([id, n]) => (FISH_BY_ID[id]?.icon || '🐟') + '×' + n).join('  ')
+    : 'none yet';
+  txt(fishTotal + ' caught — ' + fishStr, x, y + 252, 11.5, '#e8dcc0', 'left', 'middle');
+
+  txt('🏗️ Buildings & Tools', x, y + 274, 12.5, '#ffd75e', 'left', 'middle', 'bold');
   txt('Factories ' + Object.keys(S.factories).length + '/' + FACTORY_DEFS.length +
       ' · Houses ' + S.houses.length + '/' + HOUSE.max +
       ' · Market ' + (S.market ? '✓' : '—') + ' · Barn ' + (S.barn ? 'Lv' + S.barnLvl : '—'),
-      x, y + 252, 11, '#e8dcc0', 'left', 'middle');
+      x, y + 294, 11, '#e8dcc0', 'left', 'middle');
   txt('Plow ' + (S.tools.plow ? '✓' : '—') + ' · Harvester ' + (S.tools.harvester ? '✓' : '—') +
       ' · Irrigation ' + (S.tools.irrigation ? '✓' : '—'),
-      x, y + 270, 11, '#b8a888', 'left', 'middle');
+      x, y + 312, 11, '#b8a888', 'left', 'middle');
 
   const achDone = ACHIEVEMENTS.filter(a => S.ach[a.id]).length;
   txt('🏆 Achievements (' + achDone + '/' + ACHIEVEMENTS.length + ')',
-      x, y + 294, 12.5, '#ffd75e', 'left', 'middle', 'bold');
+      x, y + 336, 12.5, '#ffd75e', 'left', 'middle', 'bold');
   const colW = (w - 8) / 2;
   for (let i = 0; i < ACHIEVEMENTS.length; i++) {
     const a = ACHIEVEMENTS[i];

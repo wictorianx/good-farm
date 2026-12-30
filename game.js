@@ -1394,66 +1394,6 @@ function doPrestige() {
   sfx('levelup');
 }
 
-// --- Legacy Bonuses (Prestige 2+): These persist across resets ---
-const PRESTIGE_LEGACY = [
-  { name: 'Golden Seeds', desc: 'Harvests give +10% bonus XP', minPrestige: 1, effect: 'xpMult' },
-  { name: 'Factory Mastery', desc: 'Factory products give +2 XP instead of +1', minPrestige: 2, effect: 'factoryXp' },
-  { name: 'Water Efficiency', desc: 'Water lasts 20% longer', minPrestige: 3, effect: 'waterMult' },
-  { name: 'Harvest Rush', desc: 'Helper now harvests 5 crops (was 3)', minPrestige: 4, effect: 'helperCrops' },
-  { name: 'Season Mastery', desc: 'Seasons give +5% growth, max +25%', minPrestige: 5, effect: 'seasonMult' },
-  { name: 'Double Harvest', desc: '20% chance for double crops (mastered)', minPrestige: 6, effect: 'doubleChance' },
-  { name: 'Order Mastery', desc: 'Orders pay +15% gold per prestige', minPrestige: 7, effect: 'orderMult' },
-  { name: 'Fishing Pro', desc: 'Fish sell for +25% gold', minPrestige: 8, effect: 'fishMult' },
-];
-
-function getLegacyBonus(type) {
-  let bonus = 1;
-  for (const leg of PRESTIGE_LEGACY) {
-    if (leg.effect === type && S.prestige >= leg.minPrestige) {
-      switch (type) {
-        case 'xpMult': bonus *= 1.10; break;
-        case 'factoryXp': bonus = bonus; // handled in factory click
-        case 'waterMult': bonus *= 1.20; break;
-        case 'helperCrops': bonus = 5 + Math.floor(S.prestige / 2); break;
-        case 'seasonMult': bonus = 1 + 0.05 * Math.min(5, Math.floor(S.prestige / 5)); break;
-        case 'doubleChance': bonus = 0.20 + (S.prestige - 6) * 0.05; break;
-        case 'orderMult': bonus += 0.15 * S.prestige; break;
-        case 'fishMult': bonus = 1 + 0.25 * S.prestige; break;
-      }
-    }
-  }
-  return bonus;
-}
-
-// --- Season Pass / Monthly Challenges ---
-const SEASON_CHALLENGES = {
-  spring: [
-    { desc: 'Harvest 50 crops', reward: 100, icon: '🌱' },
-    { desc: 'Make 20 factory products', reward: 200, icon: '🏭' },
-    { desc: 'Complete 5 orders', reward: 150, icon: '📦' },
-  ],
-  summer: [
-    { desc: 'Earn 5000g', reward: 200, icon: '☀️' },
-    { desc: 'Help 10 neighbor plots', reward: 100, icon: '🤝' },
-    { desc: 'Collect 20 eggs', reward: 150, icon: '🥚' },
-  ],
-  autumn: [
-    { desc: 'Harvest 100 crops', reward: 300, icon: '🍂' },
-    { desc: 'Steal 5 crops', reward: 250, icon: '🤫' },
-    { desc: 'Catch 30 fish', reward: 200, icon: '🎣' },
-  ],
-  winter: [
-    { desc: 'Don\'t let any crops wither', reward: 400, icon: '❄️' },
-    { desc: 'Make 50 products', reward: 350, icon: '🍰' },
-    { desc: 'Buy 10 decorations', reward: 300, icon: '🎨' },
-  ],
-};
-
-// --- Prestige Storage (currency for time-skip purchases) ---
-function canPrestigeSkip() {
-  return S.prestige >= 2 && S.prestigeStorage < 100;
-}
-
 // --- Prestige Shop Items ---
 const PRESTIGE_STORAGE_CAP = 500;
 const PRESTIGE_SHOP = [
@@ -2166,21 +2106,21 @@ function drawTile(t, x, y, s) {
       } else {
         ctx.fillStyle = t.dry > DRY_TO_WITHER * 0.5 ? '#ff5a4a' : '#ff9c4a';
         ctx.fillRect(bx, by, bw, bh);
-        if (Math.floor(performance.now() / 400) % 2 === 0) {
+        if (Math.floor(_frameNow / 400) % 2 === 0) {
           emoji('💧❗', x + s * 0.2, y + s * 0.18, s * 0.24);
         }
       }
     } else if (S.water <= 0) {
       ctx.fillStyle = t.dry > DRY_TO_WITHER * 0.5 ? '#ff5a4a' : '#ff9c4a';
       ctx.fillRect(x + 4, y + s - 7, s - 8, 4);
-      if (Math.floor(performance.now() / 400) % 2 === 0) {
+      if (Math.floor(_frameNow / 400) % 2 === 0) {
         emoji('💧❗', x + s * 0.2, y + s * 0.18, s * 0.24);
       }
     }
     // weeds & pests
     if (t.weed) {
       emoji(t.weed === 'pest' ? '🐛' : '🌿', x + s * 0.2, y + s * 0.22, s * 0.3);
-      if (t.weedT > WEED_TO_WITHER * 0.6 && Math.floor(performance.now() / 300) % 2 === 0) {
+      if (t.weedT > WEED_TO_WITHER * 0.6 && Math.floor(_frameNow / 300) % 2 === 0) {
         emoji('❗', x + s * 0.8, y + s * 0.2, s * 0.26);
       }
     }
@@ -3418,6 +3358,7 @@ function drawHUD() {
 
 function render() {
   hotspots.length = 0;
+  _frameNow = performance.now();
 
   // Backgrounds
   ctx.fillStyle = '#221a12';
@@ -3445,7 +3386,7 @@ function render() {
   drawModeBanners();
 
   // Message log
-  const now = performance.now();
+  const now = _frameNow;
   const visible = msgs.filter(m => now - m.t < 6500).slice(-5);
   for (let i = 0; i < visible.length; i++) {
     const m = visible[i];
@@ -3832,6 +3773,7 @@ window.addEventListener('beforeunload', saveGame);
 // ----------------------------- MAIN LOOP ------------------------------
 
 let lastFrame = performance.now();
+let _frameNow = 0; // cached once per frame, used by drawTile blink effects
 function frame(now) {
   const dt = Math.min(0.1, (now - lastFrame) / 1000);
   lastFrame = now;

@@ -191,5 +191,5 @@ jobs:
         gh release create "$TAG" \
           --repo wictorianx/good-farm \
           --title "İyi Çiftlik — Debug APK (build ${{ github.run_number }})" \
-          --notes "Debug build from commit ${{ github.sha }}. Not signed — for testing only." \
-          --attach "$APK_FILE"
+          --notes "Debug build from commit ${{ github.sha }}. Not signed — for testing only."
+        gh release upload "$TAG" "$APK_FILE" --repo wictorianx/good-farm

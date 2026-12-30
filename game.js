@@ -66,11 +66,11 @@ function itemDef(id) {
 }
 
 const ANIMAL_DEFS = {
-  chicken: { name: 'Chicken', plural: 'Chickens', icon: '🐔', cost: 500,  product: 'egg',     produceEvery: 10, feedTime: 10 },
-  cow:     { name: 'Cow',     plural: 'Cows',     icon: '🐄', cost: 1000, product: 'milk',    produceEvery: 8,  feedTime: 1  },
-  sheep:   { name: 'Sheep',   plural: 'Sheep',    icon: '🐑', cost: 750,  product: 'wool',    produceEvery: 12, feedTime: 8  },
-  pig:     { name: 'Pig',     plural: 'Pigs',     icon: '🐖', cost: 1200, product: 'truffle', produceEvery: 16, feedTime: 12 },
-  bee:     { name: 'Bee',     plural: 'Bees',     icon: '🐝', cost: 600,  product: 'honey',   produceEvery: 14, feedTime: 6  },
+  chicken: { name: 'Chicken', plural: 'Chickens', icon: '🐔', cost: 500,  product: 'egg',     produceEvery: 10, feedTime: 30 },
+  cow:     { name: 'Cow',     plural: 'Cows',     icon: '🐄', cost: 1000, product: 'milk',    produceEvery: 8,  feedTime: 60 },
+  sheep:   { name: 'Sheep',   plural: 'Sheep',    icon: '🐑', cost: 750,  product: 'wool',    produceEvery: 12, feedTime: 30 },
+  pig:     { name: 'Pig',     plural: 'Pigs',     icon: '🐖', cost: 1200, product: 'truffle', produceEvery: 16, feedTime: 40 },
+  bee:     { name: 'Bee',     plural: 'Bees',     icon: '🐝', cost: 600,  product: 'honey',   produceEvery: 14, feedTime: 30 },
 };
 const PEN_CAP = 5;
 const PEN_ORDER = ['chicken', 'cow', 'sheep', 'pig', 'bee'];
@@ -205,7 +205,7 @@ const PLOT_SETS = [
   { plots: 100, cols: 10, rows: 10, cost: 20000, level: 8 },
 ];
 
-const MAX_STACK = 100;      // base max inventory per type (barn raises it)
+const MAX_STACK = 150;      // base max inventory per type (barn raises it)
 const DRY_TO_WITHER = 30;   // secs a crop survives without water before withering
 const START_GOLD = 500;
 const SAVE_KEY = 'iyi-ciftlik-save-v1';
@@ -795,9 +795,10 @@ function harvestTile(t, sellDirect) {
   t.weed = null;
   t.weedT = 0;
   t.fertUsed = 0;
-  // Harvester tool: auto-replant the same crop
-  if (S.tools.harvester && S.gold >= c.seed) {
-    S.gold -= c.seed;
+  // Auto-replant the same crop after harvest. Harvester tool makes it free.
+  const seedCost = S.tools.harvester ? 0 : c.seed;
+  if (S.gold >= seedCost) {
+    S.gold -= seedCost;
     t.st = 'crop';
     t.crop = cid;
     t.gt = 0;

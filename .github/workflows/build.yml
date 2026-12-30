@@ -69,33 +69,65 @@ jobs:
       id: deployment
       uses: actions/deploy-pages@v4
 
-  # Firebase Hosting — skipped automatically until you add the
-  # FIREBASE_SERVICE_ACCOUNT and FIREBASE_PROJECT_ID repository secrets.
-  # See README "Deploy" section for setup steps.
-  deploy-firebase:
+  # Android APK (debug) — builds via Cordova + Gradle, uploads as a workflow artifact.
+  # No signing needed for debug. A signed release APK would additionally need these repo secrets:
+  # ANDROID_KEYSTORE, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
+  build-apk:
     runs-on: ubuntu-latest
     needs: validate
     if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     steps:
     - uses: actions/checkout@v4
 
-    - name: Check Firebase configuration
-      id: check
-      env:
-        SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-      run: |
-        if [ -n "$SA" ]; then
-          echo "configured=true" >> "$GITHUB_OUTPUT"
-        else
-          echo "configured=false" >> "$GITHUB_OUTPUT"
-          echo "::notice::Firebase not configured — skipping (add FIREBASE_SERVICE_ACCOUNT + FIREBASE_PROJECT_ID secrets to enable)"
-        fi
-
-    - name: Deploy to Firebase Hosting
-      if: steps.check.outputs.configured == 'true'
-      uses: FirebaseExtended/action-hosting-deploy@v0
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
       with:
-        repoToken: ${{ secrets.GITHUB_TOKEN }}
-        firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        channelId: live
-        projectId: ${{ secrets.FIREBASE_PROJECT_ID }}
+        node-version: '20'
+
+    - name: Install Cordova
+      run: npm install -g cordova
+
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v3
+
+    - name: Stage web assets for Cordova (www/)
+      run: |
+        mkdir -p www
+        cp index.html game.js style.css manifest.json sw.js icon.svg www/
+
+    - name: Create Cordova config
+      run: |
+        test -f config.xml || cat > config.xml <<'EOF'
+        <?xml version='1.0' encoding='utf-8'?>
+        <widget id="com.wictorianx.goodfarm" version="0.5.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+          <name>İyi Çiftlik — Best Farm</name>
+          <description>FarmVille-style HTML5 Canvas farm game</description>
+          <author email="wictorian0@hotmail.com" href="https://github.com/wictorianx/good-farm">Ensar Altıparmak</author>
+          <content src="index.html" />
+          <access origin="*" />
+          <allow-intent href="http://*/*" />
+          <allow-intent href="https://*/*" />
+          <allow-intent href="tel:*" />
+          <allow-intent href="sms:*" />
+          <allow-intent href="mailto:*" />
+          <allow-intent href="geo:*" />
+          <platform name="android">
+            <allow-intent href="market:*" />
+            <preference name="AndroidMinSdkVersion" value="21" />
+            <preference name="AndroidTargetSdkVersion" value="33" />
+          </platform>
+        </widget>
+        EOF
+
+    - name: Add Android platform
+      run: cordova platform add android
+
+    - name: Build debug APK (Gradle)
+      run: cordova build android --debug
+
+    - name: Upload APK artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: iyi-ciftlik-debug-apk
+        path: platforms/android/app/build/outputs/apk/debug/app-debug.apk
+        retention-days: 30
